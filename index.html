@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>전역 다마고치</title>
+<!-- 앱 아이콘 (홈 화면에 추가할 때 보이는 그림) -->
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<meta name="apple-mobile-web-app-title" content="전역 다마고치">
+<meta name="theme-color" content="#f0862e">
 <!-- 한글 픽셀 폰트 (인터넷이 없으면 monospace로 자동 대체) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <style>
@@ -427,6 +432,73 @@
     z-index: 2;
   }
   .bubble.show { transform: translateX(-50%) scale(1); }
+
+  /* 💭 혼잣말 말풍선 (점선 생각풍선) */
+  .bubble.think {
+    box-shadow: none;
+    border: 2px dashed var(--ink);
+    opacity: .85;
+  }
+  .bubble.think::before { content: '💭 '; }
+  .bubble.think::after {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    bottom: -11px;
+    box-shadow: -5px 5px 0 -1px var(--ink);
+  }
+
+  /* 🎂 생일 케이크 + 🥳 모자 쓴 캐릭터 (본인, 11/27) */
+  .cake {
+    position: absolute;
+    left: calc(50% + 40px); bottom: 0;
+    width: 48px; height: 48px;
+    image-rendering: pixelated;
+    display: none;
+    z-index: 1;
+  }
+  .cake.show { display: block; }
+  .chara.with-hat { height: 124px; }
+
+  /* 💥 끼아아아압 */
+  .shout {
+    position: absolute; inset: 0;
+    display: none;
+    align-items: center; justify-content: center;
+    font-size: 15px;
+    text-align: center;
+    color: var(--ink);
+    background: rgba(255, 255, 255, .18);
+    z-index: 4;
+    pointer-events: none;
+  }
+  .shout.show { display: flex; animation: shoutpop .3s steps(3); }
+  @keyframes shoutpop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+  .bezel.shake { animation: bigshake .25s steps(4) 4; }
+  @keyframes bigshake {
+    25% { transform: translate(-5px, 2px); }
+    50% { transform: translate(5px, -2px); }
+    75% { transform: translate(-3px, -3px); }
+  }
+
+  /* 🎶 앵콜 무대 조명 */
+  .lcd.stage-light::before {
+    opacity: 1;
+    background:
+      radial-gradient(circle at 20% 0, rgba(255, 240, 150, .6), transparent 45%),
+      radial-gradient(circle at 80% 0, rgba(255, 150, 210, .5), transparent 45%);
+    animation: lights .35s steps(2) infinite;
+  }
+  @keyframes lights { 50% { filter: hue-rotate(120deg) brightness(1.3); } }
+
+  /* 🎉 전역일 꽃가루 */
+  .confetti {
+    position: absolute; top: -8px;
+    width: 5px; height: 5px;
+    z-index: 5;
+    pointer-events: none;
+    animation: fall 2.4s steps(12) forwards;
+  }
+  @keyframes fall { to { transform: translateY(290px) rotate(360deg); } }
   .bubble::after {
     content: '';
     position: absolute;
@@ -566,6 +638,19 @@
 
       <div class="bubble" id="bubble"></div>
       <div class="toast" id="toast"></div>
+      <div class="shout" id="shout">끼아아아아아압!!!!</div>
+
+      <!-- 처음 사용 안내 -->
+      <div class="letter" id="guide">
+        <div class="l-title">📖 이렇게 놀아요</div>
+        <div class="l-body">👆 캐릭터를 눌러 보세요!
+🍙 밥주기 · 🎤 노래하기 · 💤 재우기
+⭐ 레벨업하면 🪖 → 👕 → 🎤 진화!
+⏰ 시간이 지나면 배고프고 졸려요
+⚙️ 오른쪽 아래에서 꾸미기
+🤫 숨은 기능도 있어요…!</div>
+        <button id="guideClose">알겠어요!</button>
+      </div>
 
       <!-- 잠금 화면: 본인 확인 -->
       <div class="gate" id="gate">
@@ -592,6 +677,7 @@
           <img data-part="soup" class="eatme" alt=""><img data-part="side" class="eatme" alt="">
         </div>
         <div class="cup" id="cup"><img alt=""></div>
+        <img class="cake" id="cake" alt="생일 케이크" draggable="false">
         <span class="zzz">Z z z</span>
         <img class="mic" alt="" draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAbCAYAAACX6BTbAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACqSURBVEhLrdCBCoAgDIThntjX8XELA2P87tTNDg7M2jfoug5Sa717+S4di5ZSvvPxEgt5eHqBB7azbWqBwoimcQV5d9sLCBHjcxpXmPeL6MgQIugtpKHSPhxAb2EUbnlxLiCe+SUfzAUWt3cEVAa4V+EEVAaQtTCHVxkw0XAIzLodDs4aDoFZt8PBVUPh8Krb4eCqoXB41nAIqKZCRDUdQuxxCP4G9xA+wh9WGfnV5bdPxAAAAABJRU5ErkJggg==">
         <span class="note n1">♪</span><span class="note n2">♫</span><span class="note n3">♪</span>
@@ -675,8 +761,8 @@
   const DEFAULTS = {
     shape: 'pixel',
     chara: 'auto',        // auto = 군인 → (전역일 또는 진화 레벨) → 일반인
-    evolveLv: 10,         // 일반인으로 진화하는 레벨
-    evolveLv2: 20,        // 보컬로 진화하는 레벨
+    evolveLv: 5,          // 일반인으로 진화하는 레벨
+    evolveLv2: 10,        // 보컬로 진화하는 레벨
     shell: '#f0862e',
     lcd: '#a7b58c',
     ink: '#2b3320',
@@ -687,15 +773,15 @@
     sub: '2027.01.27 전역',
     target: '2027-01-27',
     lines: [
-      '시율이, 사클 100회 스트리밍 정말 고마워요! 🥹',
+      '끼아아아압',
       '이거슨 어마어마한 감동. 🪖',
       '새벽을 가른 붉은 날개에~ 🚀'
     ],
     random: false,
     links: [
-      { emoji: '🌌', name: '노바나 사클', url: '' },
-      { emoji: '📹', name: '공식 유튜브', url: '' },
-      { emoji: '📸', name: '공식 인스타', url: '' }
+      { emoji: '🌌', name: '노바나 사클', url: 'https://soundcloud.com/novana-project' },
+      { emoji: '📹', name: '공식 유튜브', url: 'https://www.youtube.com/@novana_project' },
+      { emoji: '📸', name: '공식 인스타', url: 'https://www.instagram.com/novana_project' }
     ],
     scale: 1,
     bob: true
@@ -721,7 +807,74 @@
   try { S = Object.assign(structuredClone(DEFAULTS), JSON.parse(localStorage.getItem(KEY) || '{}')); }
   catch (e) { S = structuredClone(DEFAULTS); }
   if (S.links.length === 5) S.links = S.links.slice(2);   // 예전 버전(히-로·프로펠러 포함) 저장값 정리
+  S.links.forEach((l, i) => {                             // 비어 있는 링크는 기본 주소로 채움
+    const d = DEFAULTS.links[i];
+    if (d && !l.url && l.name === d.name) l.url = d.url;
+  });
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  // 본인/팬 구분 (잠금 화면에서 정해져요)
+  const GATE_KEY = 'gotchi-gate-v1';      // 'owner' = 본인, 'guest' = 팬
+  let gateState = null;
+  try { gateState = localStorage.getItem(GATE_KEY); } catch (e) {}
+
+  // 지금 시각 (테스트할 때는 window.GOTCHI_TEST_DATE로 날짜를 바꿔 볼 수 있어요)
+  function nowDate() { return window.GOTCHI_TEST_DATE ? new Date(window.GOTCHI_TEST_DATE) : new Date(); }
+  // 숨겨 둔 글자(base64)를 한글로 되돌림
+  function b64text(b64) {
+    const bin = atob(b64);
+    return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+  }
+
+  // ===== 본인 전용: 혼잣말 (10%) =====
+  const MONO_B64 = '7KCE7Jet7ZWY66m0IOq1rOyCsOuPmSDqsIDslbzsp4AhIOykhCDqsbAg7J6I64yA7JqUIPCfkYA=';
+
+  // ===== 본인 전용 + 생일(11/27)만: 고깔모자 · 케이크 · 경험치 2배 =====
+  const HAT_IMG  = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAADYklEQVR4AeydPY4bMQyFlSBnSesiXVLvQXKeHCLHSLF10qVwmyMYOUIABwKWAGGPRuJI1JM0bwFCWg1FUu+zBM94f94HfkEVIACo/CEQAAGAFQCn5w4gALAC4PTcAQQAVgCcnjuAAMAKgNOfcweARdfpCUCrAegTAEB0nZIAtBqAPgEARNcplwXw93a7HzUtkHd/WQDewrWKTwCtlDwYZ3oA337c7lt2UI/u06YH0F2xxgkJoLGg1nAdAVhLC2HraHkcS0X9c70GsZTPCONDAxhBIO8aCMBb4Uz84QDoIyZTu9vlnjUMB8BN1UEDEwAYzBAA9DObr59CEPvy4RrErDr9/HcJYvJuKLapOPGaWMrHY3wIAB4LmyUmAYBJwQDoY8dbAzmKYvv9dwhbFq+Jedej48MA6CJW7ufWRgA5hZyvDwdA3onE1nntReG9b8qGA1CkykJOBACG2RVAyTufj5dLEANr0yV9VwBdVjRZEgIAAyMAAgArAE7PHbA6gJIbmXjTtWXybCa2Jp0enOXxdmn7MN31W+4AV3nzwQkgr5GrR1cAW4+B41g8YrbMuvLUEWONI5/CxdY61+rfFYC1uDP4EwCYMgEQAFgBcHrugBUBlNx8gdd9KL3HurgDDqFoN6khgHZFnSnSUgDiTZ3YLBCXAjCL6LpOAtBqAPrLAtCPt6266udS1rlW/2UBWIVA+RMASvm3vMsC0MeIvDMqbd+06dIsC6CLeg2SEEADEWtCVAHQP2qo+6lPpqzj8RMpsZpFes6tjV0FoDY55/PP18NfA9PsADmKRmlbkZsGQKsFjxaHAMBEXADo5zC6n1qr9tH9lL/HuPxSyF6r8/56fb2L6XFr3wWAtYgz+xMAmL4LAL2N9fr08aL72kf3dRzvvs5r7ctRFFvrXBcA1iLO7D8ngIWIEUAGZslRmQmxe5kAduXxv0gA/hrvZqgCoLdnqr+bnRf5zzzRr4GqHYAufoX8VQA+v7y8E/MQI3WseYzX1C8axNYapwqANRn9nxUggGdNuo40AxC3n5h1BTLPqy2pJ3WspebqWlM+JeMGACXh6GNVgACsijX2dwGgt2dJv/GansKV1GD1eUpycMAFwMFaTjmNAMDYCYAAwAqA03MHEABYAXB67gACACuQSe99+T8AAAD//x7buJgAAAAGSURBVAMA5zWj30wsFfsAAAAASUVORK5CYIIA';
+  const CAKE_IMG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAGvSURBVGhD7ZfBbcMwDEWz/xxdosv05GN2aKEDA/rxi5ZkO1ULPYCHkCL52AIB8ngsFotFjc+vj+8SzE+DCSrJ0drbeD6fLwkfJa9qJVf6VN5qt6IWM+eFzua5f5jaApXLhLI8c/49fbqwIWqJr50NzuZ8ejVxtIR1Rs97vlXv6ZfC5t6gjBLqDTqmqOUeG6pyJdjPA2p9zHEGPSWqsYXRA2qw/60HHEULdLA/An0DtmSmA3wvfQNc1rP0SrjfHOgbYFMJ/ivvgnvoUaBvoDxiYzZYHca8F1B5vld166dv4MwBVmPO97Tmfc3k/9QBdOg6wOAQFWoxczVRzqqFh76B3WsBh2/bFnIleADf8bPFEfQNsGGUXrFW6Btgw2zQN8CG2aBvgA2zQd8AG2aDvgE2zARdJf6rbxa8E3138Lt7FuhFb/kbYOYDzLf5AJW7C7VLycsDVNSOugPuogtj+ABfP0u2iy4+XvK9R2S1VmrzWg+g+w4+ziJb2FrjzKOgb4ANWbRKZjXOzIKuKWzujeyAkaBfNxx4d3D/JXDJXcG9l8OFVwX3/AqUmk5wsfhn/ABhShuswEZDAQAAAABJRU5ErkJggg==';
+  function isBirthday() { const d = nowDate(); return d.getMonth() === 10 && d.getDate() === 27; }
+  function bdayOwner() { return gateState === 'owner' && isBirthday(); }
+
+  // 캐릭터 그림 위에 모자를 얹은 그림을 미리 만들어 둠 (모든 동작에서 모자가 같이 움직이게)
+  const hatCache = {};
+  function loadImg(src) {
+    return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+  }
+  async function buildHats() {
+    const hat = await loadImg(HAT_IMG);
+    if (!hat) return;
+    for (const k of ['soldier', 'civilian', 'vocal']) {
+      for (const raw of [CHARAS[k].src, CHARAS[k].sing]) {
+        if (hatCache[raw]) continue;
+        const im = await loadImg(raw);
+        if (!im) continue;
+        const cv = document.createElement('canvas');
+        cv.width = 96; cv.height = 124;                 // 위쪽 28px는 모자 자리
+        const g = cv.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        g.drawImage(im, 0, 28, 96, 96);
+        g.drawImage(hat, 15, -7, 64, 64);               // 모자는 2/3 크기로 머리 위에
+        hatCache[raw] = cv.toDataURL();
+      }
+    }
+  }
+  let charaSing = false;
+  function setCharaImg(key, sing) {
+    charaSing = sing;
+    const raw = sing ? CHARAS[key].sing : CHARAS[key].src;
+    const withHat = bdayOwner() && hatCache[raw];
+    const el = document.getElementById('chara');
+    el.src = withHat || raw;
+    el.classList.toggle('with-hat', !!withHat);
+  }
+  async function refreshBirthday() {
+    const on = bdayOwner();
+    const cake = document.getElementById('cake');
+    if (on && !cake.getAttribute('src')) cake.src = CAKE_IMG;
+    cake.classList.toggle('show', on);
+    if (on) await buildHats();
+    if (shownChara) setCharaImg(shownChara, charaSing);
+  }
 
   // ===== 진화: 군인 → (전역일 또는 진화 레벨) → 일반인 → (보컬 진화 레벨) → 보컬 =====
   // 세 캐릭터를 모두 만나면(해금) 패널에서 자유롭게 고를 수 있어요.
@@ -750,7 +903,7 @@
     const prev = shownChara;
     if (key !== prev) {
       shownChara = key;
-      document.getElementById('chara').src = CHARAS[key].src;
+      setCharaImg(key, false);
       const evolved = prev && S.chara === 'auto' && ORDER.indexOf(key) > ORDER.indexOf(prev);
       if (evolved && key === 'civilian') {
         setTimeout(() => toast(daysLeft() <= 0 ? '🎉 전역 축하해요! 일반인 변신!' : '✨ 진화! 일반인으로 변신!'), 700);
@@ -840,7 +993,7 @@
   function daysLeft() {
     const [y, m, d] = S.target.split('-').map(Number);
     const target = new Date(y, m - 1, d);
-    const now = new Date();
+    const now = nowDate();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     return Math.round((target - today) / 86400000);
   }
@@ -854,20 +1007,35 @@
   // ===================== 캐릭터 터치 & 말풍선 =====================
   let idx = 0, hideTimer;
   const bubble = $('bubble'), chara = $('chara');
+  let taps = [];
   chara.addEventListener('click', () => {
+    // 💥 숨은 기능: 3초 안에 10번 연타하면 끼아아아압!
+    const t = Date.now();
+    taps = taps.filter(x => t - x < 3000);
+    taps.push(t);
+    if (taps.length >= 10) { taps = []; shout(); return; }
+
     if (P.sleep) { toast('쿨쿨… 자는 중이에요 💤'); return; }
     petTouch();
-    const lines = S.lines.filter(t => t.trim());
-    if (!lines.length) return;
-    let pick;
-    if (S.random && lines.length > 1) {
-      do { pick = Math.floor(Math.random() * lines.length); } while (pick === idx);
-      idx = pick;
+    let text, think = false;
+    if (gateState === 'owner' && Math.random() < 0.1) {   // 💭 본인에게만, 10% 확률 혼잣말
+      text = b64text(MONO_B64);
+      think = true;
     } else {
-      idx = (idx + 1) % lines.length;
-      pick = idx;
+      const lines = S.lines.filter(t => t.trim());
+      if (!lines.length) return;
+      let pick;
+      if (S.random && lines.length > 1) {
+        do { pick = Math.floor(Math.random() * lines.length); } while (pick === idx);
+        idx = pick;
+      } else {
+        idx = (idx + 1) % lines.length;
+        pick = idx;
+      }
+      text = lines[pick];
     }
-    bubble.textContent = lines[pick];
+    bubble.textContent = text;
+    bubble.classList.toggle('think', think);
     bubble.classList.remove('show'); void bubble.offsetWidth; bubble.classList.add('show');
     chara.classList.remove('jump'); void chara.offsetWidth; chara.classList.add('jump');
     chara.addEventListener('animationend', () => chara.classList.remove('jump'), { once: true });
@@ -925,6 +1093,7 @@
 
   let toastTimer;
   function toast(msg) {
+    if (bdayOwner()) msg = msg.replace(/\+(\d+) EXP/g, (m, d) => '+' + d * 2 + ' EXP (생일 ×2)');
     const t = $('toast');
     t.textContent = msg;
     t.classList.add('show');
@@ -933,6 +1102,7 @@
   }
 
   function gainExp(n) {
+    if (bdayOwner()) n *= 2;               // 🎉 생일날 본인은 경험치 2배
     P.exp += n;
     let up = false;
     while (P.exp >= needExp(P.lv)) { P.exp -= needExp(P.lv); P.lv++; up = true; }
@@ -1047,7 +1217,7 @@
   }
 
   const EXP_SING = 8;
-  let singTimer, lastSing = 0;
+  let singTimer, lastSing = 0, singStreak = 0;
   $('singBtn').onclick = () => {
     petTick();
     if (P.sleep) return toast('자는 중엔 못 불러요 💤');
@@ -1055,27 +1225,55 @@
     if (P.food <= 0) return toast('배고파서 목소리가 안 나와요 🍙');
     const now = Date.now();
     if (now - lastSing < 8000) return toast('숨 고르는 중… 🎵');   // 8초에 한 번
+    singStreak = (now - lastSing < 20000) ? singStreak + 1 : 1;   // 20초 안에 이어 부르면 연속
     lastSing = now;
     bubble.classList.remove('show');
     const lcd = document.querySelector('.lcd');
     lcd.classList.add('singing');
-    chara.src = CHARAS[shownChara].sing;          // 눈 감고 노래하는 얼굴
+    setCharaImg(shownChara, true);                 // 눈 감고 노래하는 얼굴
     clearTimeout(singTimer);
     singTimer = setTimeout(() => {
       lcd.classList.remove('singing');
-      chara.src = CHARAS[shownChara].src;
+      setCharaImg(shownChara, false);
     }, 2600);
     toast('🎵 라라라~ +' + EXP_SING + ' EXP');
     gainExp(EXP_SING);
+    if (singStreak >= 5) { singStreak = 0; setTimeout(encore, 2700); }   // 🎶 5번 연속이면 앵콜!
   };
+
+  // 🎶 앵콜 모드: 무대 조명이 번쩍번쩍 + 한 곡 더
+  function encore() {
+    if (P.sleep) return;
+    const lcd = document.querySelector('.lcd');
+    lcd.classList.add('singing', 'stage-light');
+    setCharaImg(shownChara, true);
+    toast('🎶 앵콜!! 앵콜!! 🎶\n+10 EXP');
+    gainExp(10);
+    clearTimeout(singTimer);
+    singTimer = setTimeout(() => {
+      lcd.classList.remove('singing', 'stage-light');
+      setCharaImg(shownChara, false);
+    }, 3200);
+  }
+
+  // 💥 끼아아아압 (10연타 숨은 기능)
+  function shout() {
+    const s = $('shout'), b = document.querySelector('.bezel');
+    bubble.classList.remove('show');            // 뒤에 떠 있던 말풍선은 치우기
+    clearTimeout(hideTimer);
+    s.classList.remove('show'); b.classList.remove('shake');
+    void s.offsetWidth;
+    s.classList.add('show'); b.classList.add('shake');
+    setTimeout(() => { s.classList.remove('show'); b.classList.remove('shake'); }, 1600);
+  }
 
   $('sleepBtn').onclick = () => {
     petTick();
     if (!P.sleep) {
       P.sleep = true; P.enAcc = 0;
-      document.querySelector('.lcd').classList.remove('singing');
+      document.querySelector('.lcd').classList.remove('singing', 'stage-light');
       clearTimeout(singTimer);
-      chara.src = CHARAS[shownChara].src;
+      setCharaImg(shownChara, false);
       bubble.classList.remove('show');
       toast('잘 자요… 💤');
     } else {
@@ -1177,22 +1375,15 @@
 
   // ===================== 잠금 화면 & 편지 =====================
   // 비밀번호는 그대로 적지 않고 해시값만 넣어 둬요. (바꾸려면 새 해시값이 필요해요)
-  const PW_HASH = 'b8efc528';
+  const PW_HASH = 'b1d630cc';
   const WRONG_MSG = '어라 다시 해봐요';   // 틀렸을 때 문구
-  const LETTER_B64 = '64+Z7ZeM64uYLCDsg53snbwg7LaV7ZWY65Oc66Ck7JqpISEhCgrsnpgg7KeA64K06rOgIOqzhOyLoOqwgOyalD8/IOyghCDsmpTsppjrj4Qg7IKs7YG07JeQ7IScIOOAiO2UhOuhnO2OoOufrOOAieulvCDrrLTtlZwg67CY67O17ZW07IScIOuTpOycvOupsCDrj5ntl4zri5gg66qp7IaM66as66GcIO2VmOujqOulvCDssYTsmrDqs6Ag7J6H7Ja07JqUISEKCuq1sOuMgOyXkOyEnCDrp57snbTtlZjsi6Ag7IOd7J287J207KeA66eMLCDqs6cg7KCE7Jet7ZWY7IukIOuCoOydtCDslrzrp4gg64Ko7KeAIOyViuyVmOycvOuLiCDsobDquIjrp4wg642UIO2emOuCtOyEuOyalCEg64KY7Jik7Iuc66m0IOygnOqwgCDrp5vsnojripQg6rKD64+EIOuMgOygke2VtCDrk5zrpqzqs6Ag7Iu26rOgLCDrrLTrjIAg7JyE7JeQ7IScIOu5m+uCmOuKlCDrj5ntl4zri5gg66qo7Iq164+EIOyWvOuluCDri6Tsi5wg67O06rOgIOyLtuyKteuLiOuLpOyVhOOFj+KcqAoK7Jik64qY66eM7YG87J2AIO2biOugqOuPhCDqsbHsoJXrj4Qg7J6g7IucIOuCtOugpOuGk+qzoCwg6rCA7J6lIOu5m+uCmOqzoCDtlonrs7XtlZwg7IOd7J28IOuztOuCtOyFqOycvOuptCDsoovqsqDslrTsmpQuIOuLpOyLnCDtlZzrsogg7IOd7J28IOynhOyLrOycvOuhnCDstpXtlZjrk5zroKTsmpQg64+Z7ZeM64uYIQ==';
-  const GATE_KEY = 'gotchi-gate-v1';      // 'owner' = 본인, 'guest' = 팬
-
+  const LETTER_B64 = '64+Z7ZeM64uYLCDsg53snbwg7LaV7ZWY65Oc66Ck7JqpISEhCgrsnpgg7KeA64K06rOgIOqzhOyLoOqwgOyalD8/IOyghCDsmpTsppjrj4Qg7IKs7YG07JeQ7IScIOOAiO2UhOuhnO2OoOufrOOAieulvCDrrLTtlZwg67CY67O17ZW07IScIOuTpOycvOupsCDrj5ntl4zri5gg66qp7IaM66as66GcIO2VmOujqOulvCDssYTsmrDqs6Ag7J6H7Ja07JqUISEKCuq1sOuMgOyXkOyEnCDrp57snbTtlZjsi6Ag7IOd7J287J207KeA66eMLCDqs6cg7KCE7Jet7ZWY7IukIOuCoOydtCDslrzrp4gg64Ko7KeAIOyViuyVmOycvOuLiCDsobDquIjrp4wg642UIO2emOuCtOyEuOyalCEg64KY7Jik7Iuc66m0IOygnOqwgCDrp5vsnojripQg6rKD64+EIOuMgOygke2VtCDrk5zrpqzqs6Ag7Iu26rOgLCDrrLTrjIAg7JyE7JeQ7IScIOu5m+uCmOuKlCDrj5ntl4zri5gg66qo7Iq164+EIOyWvOuluCDri6Tsi5wg67O06rOgIOyLtuyKteuLiOuLpOyVhOOFj+KcqAoK7Jik64qY66eM7YG87J2AIO2biOugqOuPhCDqsbHsoJXrj4Qg7J6g7IucIOuCtOugpOuGk+qzoCwg6rCA7J6lIOu5m+uCmOqzoCDtlonrs7XtlZwg7IOd7J28IOuztOuCtOyFqOycvOuptCDsoovqsqDslrTsmpQuIOuLpOyLnCDtlZzrsogg7IOd7J28IOynhOyLrOycvOuhnCDstpXtlZjrk5zroKTsmpQg64+Z7ZeM64uYIQoKLSDsi5zsnKgg65Oc66a8IPCfkow=';
   function hashPw(s) {
     let x = 5381;
     for (const ch of 'gotchi:' + s) x = (Math.imul(x, 33) + ch.codePointAt(0)) >>> 0;
     return x.toString(16);
   }
-  function letterText() {
-    const bin = atob(LETTER_B64);
-    return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
-  }
-  let gateState = null;
-  try { gateState = localStorage.getItem(GATE_KEY); } catch (e) {}
+  function letterText() { return b64text(LETTER_B64); }
   function setGate(v) { gateState = v; try { localStorage.setItem(GATE_KEY, v); } catch (e) {} renderGateButtons(); }
   function renderGateButtons() { $('letterAgainRow').style.display = gateState === 'owner' ? '' : 'none'; }
 
@@ -1210,6 +1401,7 @@
       setGate('owner');
       $('gate').classList.remove('show');
       showLetter();
+      refreshBirthday();
     } else {
       $('pwErr').textContent = WRONG_MSG;
       const g = $('gate');
@@ -1222,17 +1414,95 @@
   $('guestBtn').onclick = () => {
     setGate('guest');
     $('gate').classList.remove('show');
-    toast('본인 전용 메시지는 비밀이에요 🤫');
+    refreshBirthday();
+    if (!showGuide()) { toast('본인 전용 메시지는 비밀이에요 🤫'); setTimeout(checkEvents, 2000); }
   };
   $('letterClose').onclick = () => {
     $('letter').classList.remove('show');
-    toast('🎂 생일 축하해요!');
+    if (!showGuide()) { toast('🎂 생일 축하해요!'); setTimeout(checkEvents, 2000); }
   };
   $('letterAgain').onclick = () => { $('panel').classList.remove('open'); showLetter(); };
   $('gateAgain').onclick = () => { $('panel').classList.remove('open'); showGate(); };
 
+  // ===================== 처음 사용 안내 =====================
+  const GUIDE_KEY = 'gotchi-guide-v1';
+  function showGuide() {           // 처음 한 번만 보여 줌. 보여 줬으면 true
+    let seen = false;
+    try { seen = !!localStorage.getItem(GUIDE_KEY); } catch (e) {}
+    if (seen) return false;
+    $('guide').classList.add('show');
+    return true;
+  }
+  $('guideClose').onclick = () => {
+    try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) {}
+    $('guide').classList.remove('show');
+    toast(gateState === 'owner' ? '🎂 생일 축하해요!' : '잘 부탁해요! 🪖');
+    setTimeout(checkEvents, 2000);
+  };
+
+  // ===================== 군대 시간 알림 & D-day 이벤트 =====================
+  const BUGLE = [
+    { h: 6,  m: 30, msg: '기상!! 🎺' },
+    { h: 12, m: 0,  msg: '점심 시간 🍱' },
+    { h: 21, m: 30, msg: '점호 준비…' },
+    { h: 22, m: 0,  msg: '취침 시간~ 💤' }
+  ];
+  const DDAY_MSG = {
+    50: '📅 D-50! 반백일 남았다!',
+    30: '📅 D-30! 한 달만 더 힘내요 💪',
+    7:  '📅 D-7! 일주일 남았다!! 🔥',
+    1:  '📅 D-1… 내일이면 전역이다!!! 🥹'
+  };
+  const EVT_KEY = 'gotchi-events-v1';     // 오늘 이미 보여 준 알림 기록
+  let seenEvt = {};
+  try { seenEvt = JSON.parse(localStorage.getItem(EVT_KEY) || '{}'); } catch (e) {}
+  function overlayOpen() { return ['gate', 'letter', 'guide'].some(id => $(id).classList.contains('show')); }
+
+  function checkEvents() {
+    refreshBirthday();
+    if (overlayOpen()) return;
+    const d = nowDate();
+    const day = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    const mins = d.getHours() * 60 + d.getMinutes();
+    Object.keys(seenEvt).forEach(k => { if (!k.includes(day)) delete seenEvt[k]; });   // 지난 날 기록 정리
+
+    const due = [];
+    if (bdayOwner()) due.push(['bday:' + day, '🎂 오늘의 주인공!!\n오늘은 경험치 2배예요 🎉']);
+    const left = daysLeft();
+    if (DDAY_MSG[left]) due.push(['dday:' + day, DDAY_MSG[left]]);
+    if (left === 0) due.push(['discharge:' + day, '🎉 전역 축하합니다!! 🎉', true]);
+    for (const b of BUGLE) {                     // 정해진 시각부터 30분 안에 열면 알림
+      const s = b.h * 60 + b.m;
+      if (mins >= s && mins < s + 30) due.push(['bugle:' + day + ':' + s, b.msg]);
+    }
+    due.filter(([k]) => !seenEvt[k]).forEach(([k, msg, party], i) => {
+      seenEvt[k] = 1;
+      setTimeout(() => { toast(msg); if (party) confetti(); }, 300 + i * 3200);
+    });
+    try { localStorage.setItem(EVT_KEY, JSON.stringify(seenEvt)); } catch (e) {}
+  }
+
+  function confetti() {          // 🎉 꽃가루
+    const lcd = document.querySelector('.lcd');
+    const colors = ['#e05252', '#e9c440', '#5ea8e6', '#ef8fb1', '#5fc2a4', '#ffffff'];
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement('span');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + '%';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDelay = (Math.random() * 0.8) + 's';
+      lcd.appendChild(c);
+      setTimeout(() => c.remove(), 3500);
+    }
+  }
+
+  // ===================== 처음 열었을 때 =====================
   renderGateButtons();
   if (!gateState) showGate();
+  else showGuide();
+  refreshBirthday();
+  setTimeout(checkEvents, 900);
+  setInterval(checkEvents, 30 * 1000);
 </script>
 </body>
 </html>
