@@ -391,6 +391,116 @@
   }
   .act:active { transform: translateY(3px); box-shadow: none; }
   .shape-pixel .act { border-radius: 0; }
+  /* 💿 레코드판 BGM 버튼 */
+  .actions { align-items: center; }
+  .vinyl {
+    position: relative;
+    width: 46px; height: 38px;
+    padding: 0; border: none; background: none;
+    cursor: pointer;
+  }
+  .vinyl .disc {
+    position: absolute; left: 0; top: 1px;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, #1d1d1d 0 2px, #333 2px 3px);
+    box-shadow: 0 3px 0 var(--btn-shadow);
+    display: grid; place-items: center;
+  }
+  .vinyl .disc::after {                 /* 판 위 반짝임: 돌 때 회전이 보이게 */
+    content: '';
+    position: absolute; inset: 3px;
+    border-radius: 50%;
+    background: conic-gradient(transparent 0 35deg, rgba(255,255,255,.22) 45deg, transparent 55deg 215deg,
+                               rgba(255,255,255,.14) 225deg, transparent 235deg);
+  }
+  .vinyl .vlabel {
+    position: relative; z-index: 1;
+    width: 13px; height: 13px;
+    border-radius: 50%;
+    background: var(--shell-light);
+    box-shadow: inset 0 0 0 2px var(--shell);
+  }
+  .vinyl .vlabel::after {               /* 가운데 구멍 */
+    content: '';
+    position: absolute; left: 5px; top: 5px;
+    width: 3px; height: 3px; border-radius: 50%;
+    background: #1d1d1d;
+  }
+  .vinyl .arm {                         /* 바늘(톤암) */
+    position: absolute; right: 3px; top: 0;
+    width: 3px; height: 24px;
+    background: #d9d2b8;
+    border-radius: 2px;
+    transform-origin: 50% 2px;
+    transform: rotate(-8deg);
+    transition: transform .4s;
+    z-index: 2;
+  }
+  .vinyl .arm::before {                 /* 축 */
+    content: '';
+    position: absolute; left: -3px; top: -2px;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #9e9678;
+  }
+  .vinyl .arm::after {                  /* 바늘 끝 */
+    content: '';
+    position: absolute; left: -2px; bottom: -3px;
+    width: 7px; height: 5px;
+    background: #6f6440;
+  }
+  .vinyl.on .arm { transform: rotate(28deg); }
+  .vinyl.on .disc { animation: spin 1.8s linear infinite; }
+  .vinyl:active .disc { transform: translateY(2px); box-shadow: 0 1px 0 var(--btn-shadow); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== 🎵 음악: 배경음악 표시 · 노래 TV ===== */
+  .credit {
+    display: none;
+    margin-top: 6px;
+    text-align: center;
+    font-size: 9px;
+    color: #fffaf0;
+    text-shadow: 1px 1px 0 var(--shell-dark);
+    text-decoration: none;
+  }
+  .credit.show { display: block; }
+  .bgm-frame { position: absolute; width: 1px; height: 1px; left: -9999px; top: 0; border: 0; }
+
+  /* 노래할 때 액정 위에 나오는 작은 TV (유튜브 영상) */
+  .tv {
+    display: none;
+    margin: 0 auto 10px;
+    width: 216px;
+    padding: 8px;
+    background: var(--bezel);
+    border-radius: 12px;
+    box-shadow: inset 0 3px 0 rgba(0,0,0,.4);
+  }
+  .tv.show { display: block; }
+  .shape-pixel .tv { border-radius: 0; }
+  .tv-screen { width: 200px; height: 200px; background: #000; }
+  .tv-screen iframe { width: 200px; height: 200px; border: 0; display: block; }
+  .tv-bar {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 6px;
+    font-size: 10px; color: #e8e2c8;
+  }
+  .tv-bar .tv-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tv-bar button, .tv-bar a {
+    border: 1px solid #e8e2c8; background: none; color: #e8e2c8;
+    font: inherit; font-size: 10px; padding: 2px 6px; cursor: pointer; text-decoration: none;
+  }
+  .tv-err { color: #e8e2c8; font-size: 11px; line-height: 1.6; text-align: center; padding-top: 70px; }
+  .tv-err a { color: #ffd36b; }
+
+  /* 노래 고르기 목록 */
+  .songs { gap: 6px; justify-content: center; }
+  .songs button.song {
+    width: 80%;
+    text-align: left;
+  }
+  .songs .s-close { border: none; background: none; text-decoration: underline; font-size: 10px; opacity: .8; }
 
   /* ===== 캐릭터 ===== */
   .stage {
@@ -626,6 +736,16 @@
 <div class="device" id="device">
   <div class="brand" id="brand"></div>
 
+  <!-- 🎤 노래할 때 나오는 작은 TV (유튜브 공식 영상) -->
+  <div class="tv" id="tv">
+    <div class="tv-screen" id="tvScreen"></div>
+    <div class="tv-bar">
+      <span class="tv-title" id="tvTitle"></span>
+      <a id="tvLink" href="#" target="_blank" rel="noopener">↗</a>
+      <button id="tvStop">■ 그만</button>
+    </div>
+  </div>
+
   <div class="bezel">
     <div class="lcd">
       <div class="status">
@@ -650,6 +770,18 @@
 ⚙️ 오른쪽 아래에서 꾸미기
 🤫 숨은 기능도 있어요…!</div>
         <button id="guideClose">알겠어요!</button>
+      </div>
+
+      <!-- 🎤 노래 고르기 -->
+      <div class="letter songs" id="songs">
+        <div class="l-title">🎤 무슨 노래 부를까?</div>
+        <button class="song" data-song="quick">🎵 짧게 한 소절</button>
+        <button class="song" data-song="e03nB1gPkUQ">▶ 프로펠러</button>
+        <button class="song" data-song="wUjoVEmxgc4">▶ 부양</button>
+        <button class="song" data-song="yCbNy0L9ET4">▶ 아오리</button>
+        <button class="song" data-song="JstaZBX44bM">▶ 트로피칼</button>
+        <button class="song" data-song="random">🎲 아무거나</button>
+        <button class="s-close" id="songsClose">닫기</button>
       </div>
 
       <!-- 잠금 화면: 본인 확인 -->
@@ -689,7 +821,12 @@
 
   <div class="actions">
     <button class="act" id="singBtn">🎤 노래하기</button>
+    <button class="vinyl" id="bgmBtn" title="배경음악 켜기/끄기" aria-label="배경음악 켜기/끄기">
+      <span class="disc"><span class="vlabel"></span></span>
+      <span class="arm"></span>
+    </button>
   </div>
+  <a class="credit" id="bgmCredit" href="https://soundcloud.com/novana-project/yerimix" target="_blank" rel="noopener">♪ NOVANA PROJECT – 아오리 (yerimix)</a>
 
   <nav class="buttons" id="buttons">
     <button class="btn" id="feedBtn"><span class="cap">🍙</span><span class="label">밥주기</span></button>
@@ -752,6 +889,13 @@
   <div class="row"><button class="reset" id="petReset" style="margin-top:6px">키우기 기록(레벨·경험치) 초기화</button></div>
   <div class="row" id="letterAgainRow" style="display:none"><button class="reset" id="letterAgain" style="margin-top:0;border-color:#c9b27a;background:#fffaf0;color:#7a5a12">💌 편지 다시 보기</button></div>
   <div class="row"><button class="reset" id="gateAgain" style="margin-top:0;border-color:#bbb;background:#fafafa;color:#555">🔒 잠금 화면 다시 보기</button></div>
+
+  <h3>🎵 음악 출처</h3>
+  <p class="hint">
+    모든 음악은 노바나 프로젝트 공식 계정의 퍼가기 기능으로 재생돼요.<br>
+    ♪ BGM: <a href="https://soundcloud.com/novana-project/yerimix" target="_blank" rel="noopener">아오리 (yerimix) – SoundCloud</a><br>
+    🎤 노래: <a href="https://www.youtube.com/@novana_project" target="_blank" rel="noopener">NOVANA PROJECT – YouTube</a>
+  </p>
 
   <button class="reset" id="reset">처음 상태로 되돌리기</button>
 </aside>
@@ -1244,7 +1388,7 @@
 
   const EXP_SING = 8;
   let singTimer, lastSing = 0, singStreak = 0;
-  $('singBtn').onclick = () => {
+  function quickSing() {         // 🎵 짧게 한 소절 (눈 감고 2.6초, 5번 연속이면 앵콜)
     petTick();
     if (P.sleep) return toast('자는 중엔 못 불러요 💤');
     if (P.energy <= 0) return toast('너무 졸려서 못 불러요… 💤');
@@ -1265,6 +1409,15 @@
     toast('🎵 라라라~ +' + EXP_SING + ' EXP');
     gainExp(EXP_SING);
     if (singStreak >= 5) { singStreak = 0; setTimeout(encore, 2700); }   // 🎶 5번 연속이면 앵콜!
+  }
+
+  // 🎤 노래하기 → 노래 고르기 목록
+  $('singBtn').onclick = () => {
+    petTick();
+    if (P.sleep) return toast('자는 중엔 못 불러요 💤');
+    if (P.energy <= 0) return toast('너무 졸려서 못 불러요… 💤');
+    if (P.food <= 0) return toast('배고파서 목소리가 안 나와요 🍙');
+    $('songs').classList.add('show');
   };
 
   // 🎶 앵콜 모드: 무대 조명이 번쩍번쩍 + 한 곡 더
@@ -1297,6 +1450,7 @@
     petTick();
     if (!P.sleep) {
       P.sleep = true; P.enAcc = 0;
+      stopSong();
       document.querySelector('.lcd').classList.remove('singing', 'stage-light');
       clearTimeout(singTimer);
       setCharaImg(shownChara, false);
@@ -1309,6 +1463,128 @@
     }
     savePet(); renderPet();
   };
+
+  // ===================== 🎵 음악 =====================
+  // 모두 노바나 프로젝트 공식 계정의 '퍼가기'로 재생 (파일을 복사하지 않음)
+  const SONGS = [
+    { id: 'e03nB1gPkUQ', title: '프로펠러' },
+    { id: 'wUjoVEmxgc4', title: '부양' },
+    { id: 'yCbNy0L9ET4', title: '아오리' },
+    { id: 'JstaZBX44bM', title: '트로피칼' }
+  ];
+  function loadScript(src) {
+    return new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = no;
+      document.head.appendChild(s);
+    });
+  }
+
+  // 💿 BGM: 사운드클라우드 '아오리 (yerimix)' 반복 재생
+  const BGM_TRACK = 'https://api.soundcloud.com/tracks/2408990145';
+  let bgmWidget = null, bgmOn = false, scReady = null;
+  function setBgmUi(on) {
+    bgmOn = on;
+    $('bgmBtn').classList.toggle('on', on);
+    $('bgmCredit').classList.toggle('show', on);
+  }
+  async function bgmStart() {
+    setBgmUi(true);
+    if (bgmWidget) { bgmWidget.play(); return; }
+    const f = document.createElement('iframe');
+    f.className = 'bgm-frame';
+    f.title = '배경음악';
+    f.allow = 'autoplay';
+    f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(BGM_TRACK) +
+            '&auto_play=true&visual=false&show_comments=false&show_teaser=false';
+    document.body.appendChild(f);
+    try { await (scReady = scReady || loadScript('https://w.soundcloud.com/player/api.js')); }
+    catch (e) { setBgmUi(false); f.remove(); return toast('음악을 불러오지 못했어요 😢'); }
+    bgmWidget = SC.Widget(f);
+    const E = SC.Widget.Events;
+    bgmWidget.bind(E.READY, () => { if (bgmOn) bgmWidget.play(); else bgmWidget.pause(); });
+    bgmWidget.bind(E.FINISH, () => { if (bgmOn) { bgmWidget.seekTo(0); bgmWidget.play(); } });   // 끝나면 처음부터 다시
+    bgmWidget.bind(E.PLAY, () => document.body.classList.add('bgm-playing'));
+    bgmWidget.bind(E.PAUSE, () => document.body.classList.remove('bgm-playing'));
+  }
+  function bgmStop() {
+    setBgmUi(false);
+    if (bgmWidget) bgmWidget.pause();
+  }
+  $('bgmBtn').onclick = () => { bgmOn ? bgmStop() : bgmStart(); };
+
+  // 🎤 노래: 유튜브 공식 영상을 액정 위 작은 TV에서 재생, 캐릭터는 눈 감고 같이 노래
+  let ytReady = null, ytPlayer = null, curSong = null, songExpGiven = false;
+  function loadYT() {
+    if (!ytReady) {
+      ytReady = new Promise((ok, no) => {
+        window.onYouTubeIframeAPIReady = ok;
+        loadScript('https://www.youtube.com/iframe_api').catch(no);
+      });
+    }
+    return ytReady;
+  }
+  function songSinging(on) {
+    clearTimeout(singTimer);
+    document.querySelector('.lcd').classList.toggle('singing', on);
+    setCharaImg(shownChara, on);
+  }
+  function showSongError(song) {
+    if (ytPlayer) { try { ytPlayer.destroy(); } catch (e) {} ytPlayer = null; }
+    $('tvScreen').innerHTML = '<div class="tv-err">여기서는 못 틀어요 😢<br><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' +
+      song.id + '">▶ 유튜브에서 보기</a></div>';
+    songSinging(false);
+  }
+  async function playSong(song) {
+    curSong = song; songExpGiven = false;
+    $('tv').classList.add('show');
+    $('tvTitle').textContent = '🎤 ' + song.title;
+    $('tvLink').href = 'https://www.youtube.com/watch?v=' + song.id;
+    if (bgmOn) bgmStop();                 // 배경음악은 잠깐 끄기
+    bubble.classList.remove('show');
+    try { await loadYT(); } catch (e) { return showSongError(song); }
+    if (curSong !== song) return;         // 그 사이에 그만 눌렀으면 멈춤
+    if (ytPlayer) { ytPlayer.loadVideoById(song.id); return; }
+    $('tvScreen').innerHTML = '<div id="ytBox"></div>';
+    ytPlayer = new YT.Player('ytBox', {
+      width: 200, height: 200, videoId: song.id,
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+      events: {
+        onStateChange: e => {
+          if (!curSong) return;
+          if (e.data === YT.PlayerState.PLAYING) {
+            songSinging(true);
+            if (!songExpGiven) { songExpGiven = true; toast('🎤 ' + curSong.title + ' 부르는 중! +15 EXP'); gainExp(15); }
+          } else if (e.data === YT.PlayerState.PAUSED) {
+            songSinging(false);
+          } else if (e.data === YT.PlayerState.ENDED) {
+            songSinging(false);
+            toast('👏 앵콜~! 끝까지 다 불렀어요');
+          }
+        },
+        onError: () => { if (curSong) showSongError(curSong); }
+      }
+    });
+  }
+  function stopSong() {
+    curSong = null;
+    if (ytPlayer) { try { ytPlayer.destroy(); } catch (e) {} ytPlayer = null; }
+    $('tvScreen').innerHTML = '';
+    $('tv').classList.remove('show');
+    songSinging(false);
+  }
+  $('tvStop').onclick = stopSong;
+
+  document.querySelectorAll('#songs .song').forEach(b => {
+    b.onclick = () => {
+      $('songs').classList.remove('show');
+      const k = b.dataset.song;
+      if (k === 'quick') return quickSing();
+      const song = k === 'random' ? SONGS[Math.floor(Math.random() * SONGS.length)] : SONGS.find(s => s.id === k);
+      playSong(song);
+    };
+  });
+  $('songsClose').onclick = () => $('songs').classList.remove('show');
 
   $('petReset').onclick = () => {
     if (!confirm('레벨과 경험치, 배부름/기운을 처음으로 되돌릴까요?')) return;
