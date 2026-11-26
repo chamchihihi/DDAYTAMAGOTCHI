@@ -467,18 +467,23 @@
   .credit.show { display: block; }
   .bgm-frame { position: absolute; width: 1px; height: 1px; left: -9999px; top: 0; border: 0; }
 
-  /* 노래할 때 액정 위에 나오는 작은 TV (유튜브 영상) */
+  /* 노래할 때 기기 옆에서 스르륵 나오는 TV (유튜브 영상)
+     넓은 화면: 기기 뒤에서 오른쪽으로 서랍처럼 / 폰: 화면 오른쪽에서 들어와 아래 버튼 위에 */
+  .wrap { position: relative; z-index: 1; }
   .tv {
-    display: none;
-    margin: 0 auto 10px;
+    position: absolute; left: 0; top: 0;
     width: 216px;
     padding: 8px;
     background: var(--bezel);
     border-radius: 12px;
-    box-shadow: inset 0 3px 0 rgba(0,0,0,.4);
+    box-shadow: 0 8px 22px rgba(0,0,0,.28);
+    visibility: hidden;
+    opacity: 0;
+    transition: transform .5s cubic-bezier(.2, .9, .3, 1.15), opacity .35s, visibility 0s linear .5s;
   }
-  .tv.show { display: block; }
-  .shape-pixel .tv { border-radius: 0; }
+  .tv.side { z-index: 0; transform: translateX(-170px); }       /* 기기 뒤에 숨어 있다가 */
+  .tv.over { z-index: 20; transform: translateX(110vw); }      /* 화면 밖 오른쪽에 있다가 */
+  .tv.show { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
   .tv-screen { width: 200px; height: 200px; background: #000; }
   .tv-screen iframe { width: 200px; height: 200px; border: 0; display: block; }
   .tv-bar {
@@ -736,16 +741,6 @@
 <div class="device" id="device">
   <div class="brand" id="brand"></div>
 
-  <!-- 🎤 노래할 때 나오는 작은 TV (유튜브 공식 영상) -->
-  <div class="tv" id="tv">
-    <div class="tv-screen" id="tvScreen"></div>
-    <div class="tv-bar">
-      <span class="tv-title" id="tvTitle"></span>
-      <a id="tvLink" href="#" target="_blank" rel="noopener">↗</a>
-      <button id="tvStop">■ 그만</button>
-    </div>
-  </div>
-
   <div class="bezel">
     <div class="lcd">
       <div class="status">
@@ -833,6 +828,16 @@
     <button class="btn" id="sleepBtn"><span class="cap">💤</span><span class="label">재우기</span></button>
   </nav>
 </div>
+</div>
+
+<!-- 🎤 노래할 때 기기 옆에서 스르륵 나오는 TV (유튜브 공식 영상) -->
+<div class="tv" id="tv">
+  <div class="tv-screen" id="tvScreen"></div>
+  <div class="tv-bar">
+    <span class="tv-title" id="tvTitle"></span>
+    <a id="tvLink" href="#" target="_blank" rel="noopener" title="유튜브에서 보기">↗</a>
+    <button id="tvStop">■ 그만</button>
+  </div>
 </div>
 
 <!-- ===== 설정 버튼 & 패널 ===== -->
@@ -1535,9 +1540,33 @@
       song.id + '">▶ 유튜브에서 보기</a></div>';
     songSinging(false);
   }
+  // TV 자리 정하기: 옆에 자리가 있으면 기기 옆(서랍), 없으면(폰) 액정 아래 버튼 위
+  function positionTv() {
+    const tv = $('tv');
+    const dev = $('device').getBoundingClientRect();
+    const lcd = document.querySelector('.lcd').getBoundingClientRect();
+    const sx = window.scrollX, sy = window.scrollY;
+    const w = tv.offsetWidth || 232;
+    const shown = tv.classList.contains('show');
+    if (dev.right - 20 + w <= window.innerWidth - 8) {
+      tv.className = 'tv side' + (shown ? ' show' : '');
+      tv.style.left = (dev.right - 20 + sx) + 'px';            // 기기 옆구리에 살짝 붙어서
+      tv.style.top = (lcd.top + sy) + 'px';
+    } else {
+      tv.className = 'tv over' + (shown ? ' show' : '');
+      tv.style.left = Math.max(8, window.innerWidth - w - 10) + sx + 'px';
+      tv.style.top = (lcd.bottom + 6 + sy) + 'px';              // 노래하는 캐릭터는 가리지 않게
+    }
+  }
+  window.addEventListener('resize', () => { if ($('tv').classList.contains('show')) positionTv(); });
+
   async function playSong(song) {
     curSong = song; songExpGiven = false;
-    $('tv').classList.add('show');
+    if (!$('tv').classList.contains('show')) {
+      positionTv();
+      void $('tv').offsetWidth;                                 // 시작 위치를 먼저 잡고
+      requestAnimationFrame(() => $('tv').classList.add('show'));   // 스르륵
+    }
     $('tvTitle').textContent = '🎤 ' + song.title;
     $('tvLink').href = 'https://www.youtube.com/watch?v=' + song.id;
     if (bgmOn) bgmStop();                 // 배경음악은 잠깐 끄기
