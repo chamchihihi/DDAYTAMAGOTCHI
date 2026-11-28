@@ -266,6 +266,7 @@
   @keyframes shake { 33% { transform: translateX(-4px); } 66% { transform: translateX(4px); } }
 
   .letter { gap: 8px; }
+  #xcard .l-body { font-size: 10px; line-height: 1.5; }
   .l-title { font-size: 12px; }
   .l-body {
     flex: 1;
@@ -605,6 +606,20 @@
   }
   @keyframes lights { 50% { filter: hue-rotate(120deg) brightness(1.3); } }
 
+  /* 🎄 크리스마스 (12/1~25): 눈 · 트리 · 선물 상자 */
+  .snow { position: absolute; inset: 0; pointer-events: none; z-index: 2; display: none; overflow: hidden; }
+  .lcd.xmas .snow { display: block; }
+  .flake { position: absolute; top: -10px; color: #fff; font-size: 9px; text-shadow: 0 0 2px rgba(0,0,0,.25); animation: snowfall linear infinite; }
+  @keyframes snowfall { to { transform: translate(14px, 280px); } }
+  .flake.burst { animation: snowfall 2.6s linear forwards; font-size: 12px; }
+  .xtree { position: absolute; left: 8px; bottom: 8px; font-size: 22px; display: none; z-index: 1; animation: twinkle-tree 1.6s steps(2) infinite; }
+  .lcd.xmas .xtree { display: block; }
+  @keyframes twinkle-tree { 50% { filter: brightness(1.25) drop-shadow(0 0 3px #ffe680); } }
+  .act.gift { padding: 6px 9px; animation: gift-wiggle 1.2s steps(2) infinite; }
+  .act.gift.opened { animation: none; opacity: .55; }
+  @keyframes gift-wiggle { 50% { transform: rotate(-8deg); } }
+  .bk-text { width: 100%; height: 54px; font: 10px monospace; padding: 4px; border: 2px solid #ccc; border-radius: 6px; resize: vertical; word-break: break-all; }
+
   /* 🎉 전역일 꽃가루 */
   .confetti {
     position: absolute; top: -8px;
@@ -797,6 +812,16 @@
         <button class="l-close" id="letterClose">닫기</button>
       </div>
 
+      <!-- 🎄 본인 전용 크리스마스 카드 -->
+      <div class="letter" id="xcard">
+        <div class="l-title">🎄 MERRY CHRISTMAS 🎄</div>
+        <div class="l-body" id="xcardBody"></div>
+        <button class="l-close" id="xcardClose">닫기</button>
+      </div>
+
+      <div class="snow" id="snow"></div>
+      <span class="xtree">🎄</span>
+
       <div class="stage">
         <span class="food" id="food">🍙</span>
         <div class="tray" id="tray">
@@ -816,6 +841,7 @@
 
   <div class="actions">
     <button class="act" id="singBtn">🎤 노래하기</button>
+    <button class="act gift" id="giftBtn" title="오늘의 선물 상자" style="display:none">🎁</button>
     <button class="vinyl" id="bgmBtn" title="배경음악 켜기/끄기" aria-label="배경음악 켜기/끄기">
       <span class="disc"><span class="vlabel"></span></span>
       <span class="arm"></span>
@@ -894,6 +920,13 @@
   <div class="row"><button class="reset" id="petReset" style="margin-top:6px">키우기 기록(레벨·경험치) 초기화</button></div>
   <div class="row" id="letterAgainRow" style="display:none"><button class="reset" id="letterAgain" style="margin-top:0;border-color:#c9b27a;background:#fffaf0;color:#7a5a12">💌 편지 다시 보기</button></div>
   <div class="row"><button class="reset" id="gateAgain" style="margin-top:0;border-color:#bbb;background:#fafafa;color:#555">🔒 잠금 화면 다시 보기</button></div>
+  <div class="row" id="xcardAgainRow" style="display:none"><button class="reset" id="xcardAgain" style="margin-top:0;border-color:#9cc9a0;background:#f3fbf3;color:#2f6b35">🎄 크리스마스 카드 다시 보기</button></div>
+
+  <h3>💾 기록 백업</h3>
+  <p class="hint" style="margin-bottom:8px">폰을 바꾸거나 다른 브라우저로 옮길 때 써요.<br>복사한 코드는 카톡 나에게 보내기 같은 곳에 저장해 두세요.</p>
+  <div class="row"><button class="reset" id="bkCopy" style="margin-top:0;border-color:#9bb8d9;background:#f2f7fd;color:#2c5282">📋 내 기록 복사</button></div>
+  <div class="row"><textarea class="bk-text" id="bkText" placeholder="여기에 기록 코드를 붙여넣고 아래 버튼을 눌러요"></textarea></div>
+  <div class="row"><button class="reset" id="bkLoad" style="margin-top:0;border-color:#9bb8d9;background:#f2f7fd;color:#2c5282">📥 기록 불러오기</button></div>
 
   <h3>🎵 음악 출처</h3>
   <p class="hint">
@@ -1014,12 +1047,34 @@
   function loadImg(src) {
     return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   }
-  async function buildHats() {
-    const hat = await loadImg(HAT_IMG);
+  // 🎄 크리스마스 시즌: 12월 1일 ~ 25일
+  function isXmasSeason() { const d = nowDate(); return d.getMonth() === 11 && d.getDate() <= 25; }
+  function isXmasDay() { const d = nowDate(); return d.getMonth() === 11 && d.getDate() === 25; }
+  // 🎅 산타 모자 (코드로 그린 32×32 픽셀 → 생일 모자 자리에 64px로)
+  function santaHat() {
+    const cv = document.createElement('canvas');
+    cv.width = 32; cv.height = 32;
+    const g = cv.getContext('2d');
+    const px = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+    for (let y = 9; y <= 25; y++) {                       // 빨간 고깔 (오른쪽으로 살짝 기울어짐)
+      const l = Math.round(6 + (25 - y) * 0.55), r = Math.round(26 - (25 - y) * 0.15);
+      for (let x = l; x <= r; x++) px(x, y, x >= r - 1 ? '#a92b2b' : '#d93a3a');
+      px(l - 1, y, '#2e2522');
+      px(r + 1, y, '#2e2522');
+    }
+    for (let x = 4; x <= 28; x++) for (let y = 25; y <= 29; y++)   // 하얀 털 테두리
+      px(x, y, y === 29 || x === 4 || x === 28 ? '#2e2522' : (y === 28 ? '#d8d2c4' : '#f6f3ec'));
+    for (let x = 22; x <= 28; x++) for (let y = 3; y <= 9; y++)    // 방울
+      if ((x - 25) ** 2 + (y - 6) ** 2 <= 9) px(x, y, (x - 25) ** 2 + (y - 6) ** 2 >= 7 ? '#2e2522' : '#f6f3ec');
+    return cv;
+  }
+  function hatMode() { return bdayOwner() ? 'bday' : isXmasSeason() ? 'xmas' : null; }
+  async function buildHats(mode) {
+    const hat = mode === 'bday' ? await loadImg(HAT_IMG) : santaHat();
     if (!hat) return;
     for (const k of ['soldier', 'civilian', 'vocal']) {
       for (const raw of [CHARAS[k].src, CHARAS[k].sing]) {
-        if (hatCache[raw]) continue;
+        if (hatCache[mode + raw]) continue;
         const im = await loadImg(raw);
         if (!im) continue;
         const cv = document.createElement('canvas');
@@ -1028,7 +1083,7 @@
         g.imageSmoothingEnabled = false;
         g.drawImage(im, 0, 28, 96, 96);
         g.drawImage(hat, 15, -7, 64, 64);               // 모자는 2/3 크기로 머리 위에
-        hatCache[raw] = cv.toDataURL();
+        hatCache[mode + raw] = cv.toDataURL();
       }
     }
   }
@@ -1036,7 +1091,8 @@
   function setCharaImg(key, sing) {
     charaSing = sing;
     const raw = sing ? CHARAS[key].sing : CHARAS[key].src;
-    const withHat = bdayOwner() && hatCache[raw];
+    const mode = hatMode();
+    const withHat = mode && hatCache[mode + raw];
     const el = document.getElementById('chara');
     el.src = withHat || raw;
     el.classList.toggle('with-hat', !!withHat);
@@ -1047,7 +1103,10 @@
     const cake = document.getElementById('cake');
     if (on && !cake.getAttribute('src')) cake.src = CAKE_IMG;
     cake.classList.toggle('show', on);
-    if (on) await buildHats();
+    document.querySelector('.lcd').classList.toggle('xmas', isXmasSeason());   // ❄️ 눈 · 🎄 트리
+    if (typeof renderGift === 'function') renderGift();
+    const mode = hatMode();
+    if (mode) await buildHats(mode);
     if (shownChara) setCharaImg(shownChara, charaSing);
   }
 
@@ -1411,7 +1470,9 @@
       lcd.classList.remove('singing');
       setCharaImg(shownChara, false);
     }, 2600);
-    toast('🎵 라라라~ +' + EXP_SING + ' EXP');
+    toast(isXmasSeason() && Math.random() < 0.5
+      ? '🎄 캐럴 모드! 징글벨~♪ +' + EXP_SING + ' EXP'
+      : '🎵 라라라~ +' + EXP_SING + ' EXP');
     gainExp(EXP_SING);
     if (singStreak >= 5) { singStreak = 0; setTimeout(encore, 2700); }   // 🎶 5번 연속이면 앵콜!
   }
@@ -1787,11 +1848,12 @@
   const EVT_KEY = 'gotchi-events-v1';     // 오늘 이미 보여 준 알림 기록
   let seenEvt = {};
   try { seenEvt = JSON.parse(localStorage.getItem(EVT_KEY) || '{}'); } catch (e) {}
-  function overlayOpen() { return ['gate', 'letter', 'guide'].some(id => $(id).classList.contains('show')); }
+  function overlayOpen() { return ['gate', 'letter', 'guide', 'xcard'].some(id => $(id).classList.contains('show')); }
 
   function checkEvents() {
     refreshBirthday();
     if (overlayOpen()) return;
+    if (xcardDue()) return showXcard();             // 🎄 본인에게 크리스마스 카드 먼저
     const d = nowDate();
     const day = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
     const mins = d.getHours() * 60 + d.getMinutes();
@@ -1804,13 +1866,15 @@
     const left = daysLeft();
     if (DDAY_MSG[left]) due.push(['dday:' + day, DDAY_MSG[left]]);
     if (left === 0) due.push(['discharge:' + day, '🎉 전역 축하합니다!! 🎉', true]);
+    if (isXmasDay()) due.push(['xmas:' + day, '🎄 Merry Christmas!! 🎄\n눈 폭탄 발사 ❄️', 'snow']);
+    else if (isXmasSeason() && !seenEvt['xmasin:' + day] && d.getDate() === 1) due.push(['xmasin:' + day, '🎄 12월이다!\n크리스마스까지 매일 🎁 선물 상자를 열어 봐요']);
     for (const b of BUGLE) {                     // 정해진 시각부터 30분 안에 열면 알림
       const s = b.h * 60 + b.m;
       if (mins >= s && mins < s + 30) due.push(['bugle:' + day + ':' + s, b.msg]);
     }
     due.filter(([k]) => !seenEvt[k]).forEach(([k, msg, party], i) => {
       seenEvt[k] = 1;
-      setTimeout(() => { toast(msg); if (party) confetti(); }, 300 + i * 3200);
+      setTimeout(() => { toast(msg); if (party === 'snow') snowBurst(); else if (party) confetti(); }, 300 + i * 3200);
     });
     try { localStorage.setItem(EVT_KEY, JSON.stringify(seenEvt)); } catch (e) {}
   }
@@ -1829,7 +1893,103 @@
     }
   }
 
+  // ===================== 🎄 크리스마스: 눈 · 선물 상자 · 카드 =====================
+  (function makeSnow() {                        // 늘 내리는 눈송이 14개
+    const box = $('snow');
+    for (let i = 0; i < 14; i++) {
+      const f = document.createElement('span');
+      f.className = 'flake'; f.textContent = i % 3 ? '•' : '❄';
+      f.style.left = (Math.random() * 100) + '%';
+      f.style.animationDuration = (4 + Math.random() * 4) + 's';
+      f.style.animationDelay = (-Math.random() * 8) + 's';
+      box.appendChild(f);
+    }
+  })();
+  function snowBurst() {                        // ❄️ 눈 폭탄
+    const box = $('snow');
+    for (let i = 0; i < 40; i++) {
+      const f = document.createElement('span');
+      f.className = 'flake burst'; f.textContent = '❄';
+      f.style.left = (Math.random() * 100) + '%';
+      f.style.animationDelay = (Math.random() * .9) + 's';
+      box.appendChild(f);
+      setTimeout(() => f.remove(), 3800);
+    }
+  }
+
+  // 🎁 12월 1~25일, 하루에 한 번 여는 선물 상자
+  const GIFT_KEY = 'gotchi-gift-v1';
+  const CHEERS = () => ['오빠에게 행운을! 🍀', '전역까지 D-' + daysLeft() + '!'];
+  function giftOpenedToday() { try { return localStorage.getItem(GIFT_KEY) === dayKey(nowDate()); } catch (e) { return false; } }
+  function renderGift() {
+    const b = $('giftBtn');
+    b.style.display = isXmasSeason() ? '' : 'none';
+    b.classList.toggle('opened', giftOpenedToday());
+  }
+  $('giftBtn').onclick = () => {
+    if (giftOpenedToday()) return toast('🎁 오늘 선물은 이미 열었어요!\n내일 또 만나요');
+    petTick();
+    try { localStorage.setItem(GIFT_KEY, dayKey(nowDate())); } catch (e) {}
+    const r = Math.random();
+    if (r < 0.05) { toast('🌟 산타의 특별 선물!!\n+100 EXP'); gainExp(100); snowBurst(); }
+    else if (r < 0.55) { const n = 10 + Math.floor(Math.random() * 21); toast('🎁 선물 상자!\n+' + n + ' EXP'); gainExp(n); }
+    else if (r < 0.70) { P.food = MAX; savePet(); renderPet(); toast('🍙 든든 도시락!\n배부름 MAX'); }
+    else if (r < 0.85) { P.energy = MAX; savePet(); renderPet(); toast('☕ 따뜻한 핫초코!\n힘 MAX'); }
+    else toast('💌 응원 카드\n' + CHEERS()[Math.floor(Math.random() * 2)]);
+    chara.classList.remove('jump'); void chara.offsetWidth; chara.classList.add('jump');
+    renderGift();
+  };
+
+  // 💌 본인 전용 크리스마스 카드: 12/25 (못 열었으면 12월 안에 처음 들어온 날)
+  const XCARD_B64 = '7Jik67mgIOuplOumrCDtgazrpqzsiqTrp4jsiqQhISEg8J+OhArqtbDrjIDsl5DshJwg67O064K064qUIOuniOyngOuniSDtgazrpqzsiqTrp4jsiqTrhKTsmqkK7J207KCcIOyghOyXreq5jOyngCAzM+ydvOuwluyXkCDslYgg64Ko7JWY7Ja07JqUISEg7KGw6riI66eMIOuNlCDtnpjrgrTsmpTsmKQhISEhCuuCtOuFhCDtgazrpqzsiqTrp4jsiqTripQg66y064yAIOychOyXkOyEnCDrhbjrnpjtlZjripQg7Jik67mgIOuzvCDsiJgg7J6I7Jy866m0IOyii+qyoOuLpOyVhArtmZTsnbTtjIUhISEg67CU66GcIOu2gOyWkSDrk6TsnLzrn6wg6rCA7JW87KeVfiEhCgotIOyLnOycqCDrk5zrprwg8J+OhA==';
+  const XCARD_KEY = 'gotchi-xcard-v1';
+  function xcardSeenYear() { try { return localStorage.getItem(XCARD_KEY); } catch (e) { return null; } }
+  function xcardDue() {
+    const d = nowDate();
+    return gateState === 'owner' && d.getMonth() === 11 && d.getDate() >= 25 && xcardSeenYear() !== String(d.getFullYear());
+  }
+  function showXcard() {
+    $('xcardBody').textContent = b64text(XCARD_B64);
+    $('xcardBody').scrollTop = 0;
+    $('xcard').classList.add('show');
+  }
+  $('xcardClose').onclick = () => {
+    try { localStorage.setItem(XCARD_KEY, String(nowDate().getFullYear())); } catch (e) {}
+    $('xcard').classList.remove('show');
+    renderXcardAgain();
+    toast('🎄 메리 크리스마스!');
+    snowBurst();
+    setTimeout(checkEvents, 2200);
+  };
+  function renderXcardAgain() { $('xcardAgainRow').style.display = gateState === 'owner' && xcardSeenYear() ? '' : 'none'; }
+  $('xcardAgain').onclick = () => { $('panel').classList.remove('open'); showXcard(); };
+
+  // ===================== 💾 기록 백업 (복사 · 불러오기) =====================
+  const BK_KEYS = ['gotchi-settings-v1', 'gotchi-pet-v1', 'gotchi-gate-v1', 'gotchi-guide-v1', 'gotchi-events-v1', 'gotchi-bday-v1', 'gotchi-gift-v1', 'gotchi-xcard-v1'];
+  $('bkCopy').onclick = async () => {
+    savePet(); save();
+    const data = {};
+    BK_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) data[k] = v; } catch (e) {} });
+    const code = 'DDAYGOTCHI1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+    $('bkText').value = code;
+    $('bkText').select();
+    let ok = false;
+    try { await Promise.race([navigator.clipboard.writeText(code), new Promise((_, no) => setTimeout(no, 1500))]); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) {} }
+    toast(ok ? '📋 기록 코드를 복사했어요!\n안전한 곳에 붙여넣어 두세요' : '📋 아래 칸의 코드를\n길게 눌러 복사해 주세요');
+  };
+  $('bkLoad').onclick = () => {
+    const code = $('bkText').value.trim();
+    if (!code.startsWith('DDAYGOTCHI1:')) return alert('기록 코드가 아니에요. "DDAYGOTCHI1:"로 시작하는 코드를 붙여넣어 주세요.');
+    let data;
+    try { data = JSON.parse(decodeURIComponent(escape(atob(code.slice(12))))); } catch (e) { return alert('코드가 잘렸거나 깨졌어요. 처음부터 끝까지 다시 복사해 주세요.'); }
+    if (!confirm('지금 기록을 이 코드의 기록으로 바꿀까요?\n(지금 이 기기의 기록은 덮어써져요)')) return;
+    BK_KEYS.forEach(k => { try { if (k in data) localStorage.setItem(k, data[k]); else localStorage.removeItem(k); } catch (e) {} });
+    alert('📥 기록을 불러왔어요! 다시 열게요.');
+    location.reload();
+  };
+
   // ===================== 처음 열었을 때 =====================
+  renderXcardAgain();
   renderGateButtons();
   if (!gateState) showGate();
   else showGuide();
